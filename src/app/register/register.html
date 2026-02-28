@@ -1,0 +1,235 @@
+<!-- ════════════════════════════════
+     PAGE HEADER
+     ════════════════════════════════ -->
+<div class="page-header">
+  <h1>Angular Material / Reactive Form</h1>
+  <p class="subtitle">Registration Demo &nbsp;·&nbsp; Angular Material Components</p>
+</div>
+
+<!-- ════════════════════════════════
+     FORM CARD
+     ════════════════════════════════ -->
+<div class="form-container">
+  <div class="form-card">
+
+    <form [formGroup]="formdata" (ngSubmit)="onClickSubmit(formdata.value)">
+
+      <!-- SECTION: Account Info -->
+      <div class="section-divider"><span>Account Info</span></div>
+
+      <!-- Username -->
+      <div class="mat-form-field">
+        <div class="mat-form-field-wrapper">
+          <label>Username</label>
+          <input type="text" formControlName="userName" placeholder="Enter username">
+          <div class="mat-form-field-underline"></div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="mat-form-field">
+        <div class="mat-form-field-wrapper">
+          <label>Email *</label>
+          <input type="email" formControlName="email" placeholder="Enter email address">
+          <div class="mat-form-field-underline"></div>
+        </div>
+        <div class="mat-error"
+          [class.visible]="formdata.controls['email'].invalid && formdata.controls['email'].touched">
+          <span class="material-icons">error_outline</span> Email is required and must be valid.
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mat-form-field">
+        <div class="mat-form-field-wrapper">
+          <label>Password *</label>
+          <input type="password" formControlName="password" placeholder="Min. 8 characters">
+          <div class="mat-form-field-underline"></div>
+        </div>
+        <div class="mat-error"
+          [class.visible]="formdata.controls['password'].invalid && formdata.controls['password'].touched">
+          <span class="material-icons">error_outline</span> Password must be at least 8 characters.
+        </div>
+      </div>
+
+      <!-- SECTION: Personal Details -->
+      <div class="section-divider"><span>Personal Details</span></div>
+
+      <!-- Gender -->
+      <div class="radio-group">
+        <span class="radio-label">Gender</span>
+        <div class="gender-radio-group">
+          <label class="mat-radio-button">
+            <input type="radio" formControlName="gender" value="male"> Male
+          </label>
+          <label class="mat-radio-button">
+            <input type="radio" formControlName="gender" value="female"> Female
+          </label>
+          <label class="mat-radio-button">
+            <input type="radio" formControlName="gender" value="other"> Other
+          </label>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="mat-form-field">
+        <div class="mat-form-field-wrapper">
+          <label>Address</label>
+          <input type="text" formControlName="address" placeholder="Enter your address">
+          <div class="mat-form-field-underline"></div>
+        </div>
+      </div>
+
+      <!-- Birth Date -->
+      <div class="mat-form-field">
+        <div class="mat-form-field-wrapper date-wrapper">
+          <label>Birth Date *</label>
+          <input type="date" formControlName="birthDate">
+          <span class="mat-suffix material-icons">calendar_today</span>
+          <div class="mat-form-field-underline"></div>
+        </div>
+        <div class="mat-error"
+          [class.visible]="formdata.controls['birthDate'].invalid && formdata.controls['birthDate'].touched">
+          <span class="material-icons">error_outline</span> Birth date is required.
+        </div>
+      </div>
+
+      <!-- mat-select: Country of Origin -->
+      <div class="mat-form-field" (click)="$event.stopPropagation()">
+        <div class="mat-select-wrapper"
+          [class.open]="countrySelectOpen"
+          [class.filled]="selectedCountry"
+          (click)="toggleSelect($event)">
+          <label>Country of Origin</label>
+          <div class="mat-select-trigger">
+            <span [class.placeholder]="!selectedCountry">
+              {{ selectedCountry || 'Select a country' }}
+            </span>
+            <span class="material-icons mat-select-arrow">arrow_drop_down</span>
+          </div>
+          <div class="mat-form-field-underline"></div>
+          <div class="mat-select-panel">
+            <div *ngFor="let country of countries"
+              class="mat-option"
+              [class.selected]="selectedCountry === country"
+              (click)="selectCountry($event, country)">
+              {{ country }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: Preferences -->
+      <div class="section-divider"><span>Preferences</span></div>
+
+      <!-- mat-slider: Angular Skill Level -->
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-label">Angular Skill Level</span>
+          <span class="slider-value-badge">{{ formdata.get('angularSkillLevel')?.value }}</span>
+        </div>
+        <input type="range"
+          formControlName="angularSkillLevel"
+          [min]="minSkillLevel"
+          [max]="maxSkillLevel"
+          step="1"
+          [style.background]="'linear-gradient(to right, var(--red) ' + sliderFillPercent + '%, var(--cream-deeper) ' + sliderFillPercent + '%)'">
+      </div>
+
+      <!-- mat-chip-list: Interests -->
+      <div class="mat-chip-section">
+        <span class="mat-chip-section-label">
+          Interests
+          <span class="mat-tooltip-host">
+            <span class="material-icons" style="font-size:14px; color:var(--red); cursor:help;">help_outline</span>
+            <span class="mat-tooltip">Select all that apply</span>
+          </span>
+        </span>
+        <div class="mat-chip-list">
+          <div *ngFor="let interest of allInterests"
+            class="mat-chip"
+            [class.active]="isChipActive(interest)"
+            (click)="toggleChip(interest)">
+            {{ interest }}
+            <span *ngIf="isChipActive(interest)"
+              class="chip-remove material-icons"
+              (click)="removeChip($event, interest)">close</span>
+          </div>
+        </div>
+        <div class="chip-hint">Click chips to toggle your interests</div>
+      </div>
+
+      <!-- mat-progress-bar: Profile Completion -->
+      <div class="progress-section">
+        <div class="progress-label">
+          Profile Completion
+          <span class="progress-pct">{{ profileCompletion }}%</span>
+        </div>
+        <div class="mat-progress-bar">
+          <div class="mat-progress-bar-fill" [style.width.%]="profileCompletion"></div>
+        </div>
+        <div class="progress-hint">Complete all required fields to enable submission</div>
+      </div>
+
+      <!-- Submit button with tooltip -->
+      <span class="mat-tooltip-host" style="display: block;">
+        <button type="submit" class="mat-raised-button" [disabled]="!formdata.valid">
+          Submit Registration
+        </button>
+        <span class="mat-tooltip">
+          {{ formdata.valid ? 'Submit your registration' : 'Fill required fields to submit' }}
+        </span>
+      </span>
+
+    </form>
+
+    <!-- SUBMITTED RESULT CARD -->
+    <div class="submitted-info" [class.visible]="submitted">
+      <div class="submitted-header">
+        <span class="material-icons">check_circle</span>
+        <span>Registration Submitted Successfully</span>
+      </div>
+      <div class="submitted-body">
+        <div class="submitted-row">
+          <span class="submitted-key">Username</span>
+          <span class="submitted-val">{{ userName || '—' }}</span>
+        </div>
+        <div class="submitted-row">
+          <span class="submitted-key">Email</span>
+          <span class="submitted-val">{{ email }}</span>
+        </div>
+        <div class="submitted-row">
+          <span class="submitted-key">Password</span>
+          <span class="submitted-val">{{ password ? '•'.repeat(password.length) : '—' }}</span>
+        </div>
+        <div class="submitted-row">
+          <span class="submitted-key">Gender</span>
+          <span class="submitted-val">{{ gender || '—' }}</span>
+        </div>
+        <div class="submitted-row">
+          <span class="submitted-key">Birth Date</span>
+          <span class="submitted-val">{{ birthDate | date:'mediumDate' }}</span>
+        </div>
+        <div class="submitted-row">
+          <span class="submitted-key">Country</span>
+          <span class="submitted-val">{{ selectedCountry || '—' }}</span>
+        </div>
+        <div class="submitted-row">
+          <span class="submitted-key">Skill Level</span>
+          <span class="submitted-val">{{ angularSkillLevel }} / 10</span>
+        </div>
+        <div class="submitted-row full">
+          <span class="submitted-key">Address</span>
+          <span class="submitted-val">{{ address || '—' }}</span>
+        </div>
+        <div class="submitted-row full">
+          <span class="submitted-key">Interests</span>
+          <span class="submitted-val">
+            {{ activeInterests.size > 0 ? (activeInterestsArray.join(', ')) : '—' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
